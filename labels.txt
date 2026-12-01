@@ -1,0 +1,3 @@
+0 Gut
+1 Mittel
+2 Schlecht
