@@ -35,9 +35,24 @@ def locate(q):
     q=q.strip()
     if not q: raise ValueError('Bitte Start und Ziel eingeben.')
     query=q if 'lübeck' in q.lower() else q+', Lübeck, Deutschland'
-    data=get_json('https://nominatim.openstreetmap.org/search',{'q':query,'format':'jsonv2','limit':1},'Adresssuche')
-    if not data: raise ValueError('Ort nicht gefunden: '+q)
-    return [float(data[0]['lon']),float(data[0]['lat'])]
+    errors=[]
+    try:
+        data=get_json('https://photon.komoot.io/api/', {'q':query,'limit':5,'lat':53.867,'lon':10.687,'lang':'de'}, 'Photon')
+        for f in data.get('features',[]):
+            p=f.get('properties',{})
+            if any('lübeck' in str(p.get(k,'')).lower() for k in ('city','county','district','name')):
+                x,y=f['geometry']['coordinates'][:2]
+                return [float(x),float(y)]
+        errors.append('Photon: kein passender Treffer in Lübeck')
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        errors.append(str(e))
+    try:
+        data=get_json('https://nominatim.openstreetmap.org/search',{'q':query,'format':'jsonv2','limit':1,'countrycodes':'de'},'Nominatim')
+        if data: return [float(data[0]['lon']),float(data[0]['lat'])]
+        errors.append('Nominatim: Ort nicht gefunden')
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        errors.append(str(e))
+    raise ValueError('Adresssuche für '+q+': '+' | '.join(errors))
 
 @st.cache_data(ttl=3600,show_spinner=False)
 def route(profile,a,b):
