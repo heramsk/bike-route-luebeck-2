@@ -10,7 +10,8 @@ from streamlit_folium import st_folium
 
 st.set_page_config(page_title='Bike Route Lübeck', page_icon='🚲', layout='centered')
 st.markdown('''<style>
-.stApp {background:#f5f9ff;color:#18365b} .block-container{max-width:620px;padding-top:2rem;padding-bottom:3rem} h1,h2,h3{color:#18365b} .stButton button,.stLinkButton a{border-radius:24px;min-height:48px;width:100%} [data-testid="stVerticalBlockBorderWrapper"]{background:white;border-radius:20px} .hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 24px}.hero h1{font-size:32px;line-height:1.15}.hero svg{width:42%;max-width:200px}.score{font-size:32px;font-weight:bold;color:#287647} </style>''',unsafe_allow_html=True)
+:root {color-scheme:light} .stApp {background:#f8f5ed;color:#142d40} .block-container{max-width:760px;padding-top:2rem;padding-bottom:5rem} h1,h2,h3,p,label{color:#142d40!important} [data-testid="stHeader"]{background:#f8f5ed} .stButton button,.stLinkButton a{border-radius:16px;min-height:48px;width:100%;font-weight:650;border:1px solid #cbdad5;background:#fff;color:#142d40} .stButton button[kind="primary"]{background:#37866b;color:white;border:0} .stButton button[kind="primary"] p{color:white!important} [data-testid="stVerticalBlockBorderWrapper"]{background:white;border:1px solid #dce5df;border-radius:22px;box-shadow:0 5px 18px #142d400a;padding:8px} [data-testid="stTextInput"] input{background:#f3f7f5;color:#142d40;border-radius:12px} [data-testid="stMetric"]{background:#e2eee5;border-radius:16px;padding:14px} iframe{border-radius:20px} .brand{font-size:13px;font-weight:800;letter-spacing:3px;color:#37866b;margin-bottom:12px} .hero{background:#dcebf2;border-radius:24px;overflow:hidden;padding:0;margin-bottom:16px} .hero svg{display:block;width:100%;height:auto} .intro{padding:18px 22px;background:#fff;border-radius:20px;margin-bottom:16px} .intro h1{font-size:30px;margin:0;padding:0} .intro p{margin:6px 0 0} .feature{background:#dcebf2;border-radius:18px;padding:18px;margin:12px 0;color:#142d40} .feature strong{display:block;font-size:19px;margin-bottom:5px} .stProgress [role="progressbar"] > div{background:#37866b} </style>''',unsafe_allow_html=True)
+st.markdown('<div class="brand">🚲 BIKE ROUTE · LÜBECK</div>',unsafe_allow_html=True)
 for k,v in dict(page='Start',origin='Lübeck Holstentor',destination='Kanalstraße',preference='Fahrradfreundlich',routes=None,selected=0).items():
     if k not in st.session_state: st.session_state[k]=v
 
@@ -72,7 +73,8 @@ def model():
 
 page=st.session_state.page
 if page=='Start':
-    st.markdown('''<div class="hero"><div><h1>🚲<br>BIKE ROUTE<br>LÜBECK</h1>Fahrradfreundliche Routen für Lübeck</div><svg viewBox="0 0 180 190" fill="none" stroke="#18365b" stroke-width="3" stroke-linejoin="round"><path d="M8 178V92L34 12 60 92V178ZM120 178V92L146 12 172 92V178ZM60 178V83H70V70H80V57H90V45H100V57H110V70H120V178ZM8 112H60M8 145H60M120 112H172M120 145H172M78 178V151Q90 130 102 151V178M72 96H108M72 120H108"/><path d="M28 100v9m12-9v9m100-9v9m12-9v9m-72-7v12m10-12v12m10-12v12"/></svg></div>''',unsafe_allow_html=True)
+    st.markdown('''<div class="hero"><svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="220" fill="#dcebf2"/><circle cx="490" cy="49" r="32" fill="#e7b76a"/><path d="M0 164 Q100 112 210 166 T600 151 V220 H0Z" fill="#b7d3b7"/><g stroke="#142d40" stroke-width="2"><path d="M185 185V85H245V185Z M355 185V85H415V185Z" fill="#af705b"/><path d="M175 85L215 14 255 85Z M345 85L385 14 425 85Z" fill="#527c77"/><path d="M245 185V90H260V75H275V60H290V45H310V60H325V75H340V90H355V185Z" fill="#bd8068"/><path d="M280 185V148Q300 118 320 148V185" fill="#526e73"/><path d="M203 105h24v15h-24z M203 137h24v15h-24z M373 105h24v15h-24z M373 137h24v15h-24z" fill="#f8f5ed"/></g><path d="M0 207Q150 185 300 208T600 199" stroke="#f8f5ed" stroke-width="12" fill="none"/><g stroke="#142d40" stroke-width="3" fill="none"><circle cx="65" cy="183" r="18"/><circle cx="121" cy="183" r="18"/><path d="M65 183L84 151 102 183H65L96 157 121 183 110 147H123M76 151H91"/></g></svg></div><div class="intro"><h1>Moin, Lübeck!</h1><p>Entdecke deine Stadt auf zwei Rädern.</p></div>''',unsafe_allow_html=True)
+    st.subheader('Wohin geht’s?')
     with st.container(border=True):
         st.text_input('◉ Start',key='origin');st.button('⇅ Start und Ziel tauschen',on_click=swap);st.text_input('📍 Ziel',key='destination')
     with st.container(border=True): st.radio('Route bevorzugen',['Fahrradfreundlich','Schnell'],horizontal=True,key='preference')
@@ -89,24 +91,28 @@ if page=='Start':
                 st.session_state.routes=results; st.session_state.route_labels=labels; st.session_state.route_errors=errors
                 st.session_state.ends=[a,b];st.session_state.selected=int(len(results)==2 and st.session_state.preference=='Schnell');go('Karte');st.rerun()
         except Exception as e: st.error(f'Routenplanung fehlgeschlagen: {e}')
+    st.markdown('<div class="feature"><strong>Dein Weg. Deine KI.</strong>Entdecke die Oberflächenqualität deines Radwegs mit deinem eigenen KI-Modell.</div>',unsafe_allow_html=True)
+    st.button('KI-Scanner öffnen',on_click=go,args=('KI-Scan',))
 elif page=='Karte':
-    st.title('Route')
+    st.title('Deine Fahrradroute')
+    st.caption('Vergleiche die verfügbaren Routen und entdecke deinen Weg.')
     for error in st.session_state.get('route_errors',[]): st.warning(error)
     m=folium.Map(location=[53.867,10.687],zoom_start=13)
     routes=st.session_state.routes
     if routes:
-        r=routes[st.session_state.selected];folium.PolyLine(r['coords'],color='#2369bb',weight=6).add_to(m);m.fit_bounds(r['coords'])
+        r=routes[st.session_state.selected];folium.PolyLine(r['coords'],color='#37866b',weight=6).add_to(m);m.fit_bounds(r['coords'])
         for p,label in zip(st.session_state.ends,['Start','Ziel']): folium.Marker(p[::-1],tooltip=label).add_to(m)
-    st_folium(m,height=340,use_container_width=True,returned_objects=[],key='map'+str(st.session_state.selected))
+    st_folium(m,height=420,use_container_width=True,returned_objects=[],key='map'+str(st.session_state.selected))
     if routes:
         for i,(r,label) in enumerate(zip(routes,st.session_state.get('route_labels',['🚲 Fahrradfreundliche Route','⚡ Zügige Fahrradroute']))):
             with st.container(border=True):
-                st.button(label,key=f'route{i}',type='primary' if i==st.session_state.selected else 'secondary',on_click=lambda j=i:st.session_state.update(selected=j));st.write(f"◷ {r['minutes']:.0f} min  ·  {r['km']:.1f} km");st.caption('Radweganteil nicht verfügbar')
+                st.button(label,key=f'route{i}',type='primary' if i==st.session_state.selected else 'secondary',on_click=lambda j=i:st.session_state.update(selected=j));c1,c2=st.columns(2); c1.metric('Fahrzeit',f"{r['minutes']:.0f} min"); c2.metric('Entfernung',f"{r['km']:.1f} km");st.caption('Radweganteil nicht verfügbar')
         a,b=st.session_state.ends
         st.link_button('➤ Navigation starten',f'https://www.google.com/maps/dir/?api=1&origin={a[1]},{a[0]}&destination={b[1]},{b[0]}&travelmode=bicycling');st.caption('Externe Navigation kann eine andere Route berechnen.')
     else: st.info('Wähle zuerst Start und Ziel.')
 else:
-    st.title('📷 KI-Scan')
+    st.title('KI-Radwegscanner')
+    st.markdown('<div class="feature"><strong>Wie gut ist dein Radweg?</strong>Wähle ein Straßenbild. Deine selbst trainierte KI bewertet die Oberfläche in drei Klassen.</div>',unsafe_allow_html=True)
     mode=st.radio('Bildquelle',['Foto hochladen','Kamera'],horizontal=True)
     file=st.file_uploader('Straßenbild auswählen',type=['jpg','jpeg','png']) if mode=='Foto hochladen' else st.camera_input('Straßenbild aufnehmen')
     st.caption('Nur im Stillstand fotografieren. Möglichst keine erkennbaren Personen oder Kennzeichen aufnehmen.')
@@ -127,7 +133,8 @@ else:
                     label = labels[idx]
                     with st.container(border=True):
                         st.subheader('KI-Bewertung')
-                        st.metric(label, f'{probs[idx]*100:.1f} % Modellwahrscheinlichkeit', delta_color='off')
+                        st.metric(label, f'{probs[idx]*100:.1f} %')
+                        st.caption('Modellwahrscheinlichkeit')
                         for name, prob in zip(labels, probs):
                             st.progress(float(np.clip(prob, 0, 1)), text=f'{name}: {prob*100:.1f} %')
                         st.caption('Modellwahrscheinlichkeit ist keine garantierte Trefferquote.')
