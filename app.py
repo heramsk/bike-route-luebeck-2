@@ -1048,11 +1048,21 @@ def navigation_html(r):
 
 def render_live_navigation(r):
     html=navigation_html(r)
-    if hasattr(st,"iframe"):
-        st.iframe(html,width="stretch",height=720,alt="Live-Navigation der ausgewählten Fahrradroute")
-    else:
-        import streamlit.components.v1 as components
-        components.html(html,height=720,scrolling=True)
+    # Compatible with the original Streamlit iframe signature (no alt parameter).
+    embed=getattr(st,"iframe",None)
+    if callable(embed):
+        try:
+            embed(html,height=760)
+            return
+        except (TypeError,AttributeError) as exc:
+            logging.warning("st.iframe: %s",type(exc).__name__)
+    try:
+        from streamlit.components.v1 import html as embed_legacy
+        embed_legacy(html,height=760,scrolling=True)
+    except Exception as exc:
+        logging.warning("Navigation embed: %s",type(exc).__name__)
+        st.warning("Die Live-Ansicht konnte nicht geladen werden. Die gewählte Strecke und der GPX-Download bleiben verfügbar.")
+        st_folium(make_map([r]),height=480,use_container_width=True,returned_objects=[],key="nav_static_fallback")
 
 def go(page):
     st.session_state.page=page
